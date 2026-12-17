@@ -134,10 +134,9 @@ Las carpetas vacías llevan un `.gitkeep` para que Git las versione; bórralo cu
 
 ## Ramas
 
-- `main`: código estable.
-- `develop`: rama de integración.
-- `feature/*`: una rama por funcionalidad, creada desde `develop`.
+GitHub Flow: `main` siempre estable y una rama corta por cambio (`feature/`, `fix/`, `docs/`…), creada desde `main` y fusionada mediante PR. Nomenclatura, commits y ciclo de trabajo en la [guía de Git](docs/git-workflow.md).
 
 ## Documentación
 
 - [Catálogo de funciones](docs/functions.md)
+- [Guía de Git](docs/git-workflow.md)
