@@ -20,6 +20,7 @@ La aplicación funciona hoy con **datos de ejemplo** (se indica en pantalla con 
 
 - Las pantallas solo dependen de `FinanceApi` (`src/app/data/finance-api.ts`).
 - `SampleFinanceApi` sirve datos ficticios; `HttpFinanceApi` contiene el **contrato propuesto** contra `/api/v1/...`.
+- Movimientos pide los de un mes con `getTransactions(month)` (`GET /api/v1/transactions?month=AAAA-MM`); buscar, filtrar y ordenar se hace en el navegador y se refleja en la URL (`?mes=2026-11&buscar=…&cuenta=…&categoria=…&tipo=salidas&estado=pendientes&orden=importe`).
 - Para usar el backend, cambia `DATA_SOURCE` a `'api'` en `src/app/data/provide-finance-api.ts` y ajusta `HttpFinanceApi` a los controladores reales.
 
 Con datos de ejemplo, el parámetro `?escenario=` permite revisar los estados de la interfaz:
@@ -48,5 +49,5 @@ src/app/
 ├── data/        # modelos, contrato FinanceApi, implementaciones de ejemplo y HTTP
 ├── shared/ui/   # importes, iconos, carga, vacío y error
 ├── layout/      # navegación principal
-└── features/    # pantallas (summary = Resumen)
+└── features/    # pantallas (summary = Resumen, transactions = Movimientos)
 ```

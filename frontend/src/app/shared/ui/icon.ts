@@ -1,10 +1,15 @@
 import { Component, computed, input } from '@angular/core';
 import {
   ArrowDownLeft,
+  ArrowDown,
   ArrowRight,
+  ArrowUp,
+  ArrowUpDown,
   ArrowUpRight,
   Banknote,
   ChartColumn,
+  ChevronDown,
+  ChevronLeft,
   ChevronRight,
   CircleAlert,
   CircleCheck,
@@ -22,6 +27,7 @@ import {
   Receipt,
   RefreshCw,
   Repeat,
+  Search,
   ShieldCheck,
   ShoppingCart,
   Tag,
@@ -30,6 +36,7 @@ import {
   Users,
   Utensils,
   Wallet,
+  X,
 } from 'lucide';
 
 /**
@@ -51,6 +58,13 @@ const ICONS = {
   ok: CircleCheck,
   arrow: ArrowRight,
   chevron: ChevronRight,
+  'chevron-left': ChevronLeft,
+  'chevron-down': ChevronDown,
+  search: Search,
+  close: X,
+  sort: ArrowUpDown,
+  'sort-asc': ArrowUp,
+  'sort-desc': ArrowDown,
   shared: Users,
   pending: Clock,
   link: Link,

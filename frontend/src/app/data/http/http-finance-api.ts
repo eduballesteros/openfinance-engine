@@ -88,6 +88,12 @@ export class HttpFinanceApi extends FinanceApi {
     return { month: dto.month, items: dto.items.map((i) => ({ ...i, amount: money(i.amount) })) };
   }
 
+  async getTransactions(month: IsoDate, signal?: AbortSignal): Promise<readonly Transaction[]> {
+    const params = new HttpParams().set('month', monthParam(month)).set('sort', 'bookingDate,desc');
+    const dto = await this.request(this.http.get<{ items: TransactionDto[] }>(`${API}/transactions`, { params }), signal);
+    return dto.items.map((t) => ({ ...t, amount: money(t.amount) }));
+  }
+
   async getRecentTransactions(limit: number, signal?: AbortSignal): Promise<readonly Transaction[]> {
     const params = new HttpParams().set('limit', limit).set('sort', 'bookingDate,desc');
     const dto = await this.request(this.http.get<{ items: TransactionDto[] }>(`${API}/transactions`, { params }), signal);

@@ -1,0 +1,525 @@
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+/* ---- Banda azul marino: el mes y sus totales ---- */
+.band {
+  /* Dentro de la banda, los tokens se invierten para que los componentes hereden el contraste */
+  --ink: var(--navy-ink);
+  --ink-faint: var(--navy-soft);
+  --paper-sunk: rgb(255 255 255 / 0.14);
+  --credit: #8ee0b0;
+  background: var(--navy);
+  color: var(--navy-ink);
+}
+
+.band-inner {
+  display: grid;
+  gap: var(--s-4);
+  max-inline-size: 84rem;
+  margin-inline: auto;
+  padding: var(--s-5) var(--gutter) var(--s-5);
+}
+
+.band-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3) var(--s-6);
+}
+
+h1 {
+  font-size: var(--text-2xl);
+}
+
+.month {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.month-name {
+  /* Ancho fijo: «‹» y «›» no se mueven al cambiar de mes ni al aparecer «Mes actual» */
+  min-inline-size: 11.5rem;
+  text-align: center;
+  font-size: var(--text-lg);
+  font-weight: 650;
+  letter-spacing: -0.012em;
+}
+
+.step {
+  display: grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border: 1px solid rgb(255 255 255 / 0.4);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--navy-ink);
+  cursor: pointer;
+  transition: background-color var(--dur-state) var(--ease-out);
+}
+
+.step:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.1);
+  border-color: var(--navy-ink);
+}
+
+.step:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.step:focus-visible {
+  outline-color: var(--navy-ink);
+}
+
+.today {
+  min-block-size: 2.5rem;
+  margin-inline-start: var(--s-2);
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-4) var(--s-5);
+  padding-block-start: var(--s-4);
+  border-block-start: 1px solid rgb(255 255 255 / 0.16);
+}
+
+.figures dt {
+  font-size: var(--text-sm);
+  color: var(--navy-soft);
+}
+
+.figures dd {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.of {
+  font-size: 0.6em;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--navy-soft);
+}
+
+.scope {
+  /* Altura reservada para «Quitar filtros»: filtrar no mueve la banda */
+  min-block-size: 2rem;
+  flex-wrap: wrap;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--text-sm);
+  color: var(--navy-soft);
+}
+
+.scope of-icon {
+  font-size: 1rem;
+}
+
+.band-figures {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.band-skeleton {
+  padding-block-start: var(--s-4);
+  border-block-start: 1px solid rgb(255 255 255 / 0.16);
+}
+
+/* ---- Filtros ---- */
+.page {
+  display: grid;
+  gap: var(--s-4);
+  max-inline-size: 84rem;
+  margin-inline: auto;
+  padding: var(--s-5) var(--gutter) var(--s-12);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--s-3) var(--s-4);
+}
+
+.scope .clear {
+  min-block-size: 2rem;
+  margin-inline-start: var(--s-2);
+  padding-inline: var(--s-3);
+  font-size: var(--text-sm);
+}
+
+/* La ordenación por cabeceras basta en ancho; el desplegable solo aparece en estrecho */
+.field--sort {
+  display: none;
+}
+
+/* ---- Tabla ---- */
+.table-card {
+  padding: var(--s-2) var(--s-5) var(--s-3);
+}
+
+.table-card > of-skeleton,
+.table-card > of-block-error,
+.table-card > of-block-empty {
+  margin-block: var(--s-3);
+}
+
+.ledger {
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--text-md);
+}
+
+.col-date {
+  inline-size: 6rem;
+}
+
+.col-category {
+  inline-size: 18%;
+}
+
+.col-account {
+  inline-size: 22%;
+}
+
+.col-amount {
+  inline-size: 9.5rem;
+}
+
+thead th {
+  position: sticky;
+  /* Por debajo de la cabecera de la aplicación, que también es fija */
+  inset-block-start: 3.5rem;
+  z-index: 1;
+  padding: var(--s-3) var(--s-3);
+  border-block-end: 1px solid var(--rule-strong);
+  background: var(--surface);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-soft);
+  text-align: start;
+  white-space: nowrap;
+}
+
+thead th:has(> button) {
+  padding: 0;
+}
+
+th button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding: 0 var(--s-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: color var(--dur-state) var(--ease-out);
+}
+
+th button:hover {
+  color: var(--accent);
+}
+
+th.end button {
+  justify-content: end;
+}
+
+.sort-icon {
+  font-size: 1rem;
+  color: var(--ink-faint);
+}
+
+th[aria-sort] {
+  color: var(--ink);
+}
+
+th[aria-sort] .sort-icon,
+th button:hover .sort-icon {
+  color: var(--accent);
+}
+
+td,
+tbody th {
+  padding: var(--s-2) var(--s-3);
+  border-block-end: 1px solid var(--rule);
+  vertical-align: middle;
+}
+
+.end {
+  text-align: end;
+}
+
+.day th,
+.day td {
+  padding-block: var(--s-2);
+  background: var(--paper);
+  border-block-end-color: var(--rule-strong);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-faint);
+  text-align: start;
+}
+
+.day td {
+  text-align: end;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.day th {
+  color: var(--ink-soft);
+}
+
+.day-net-label {
+  margin-inline-end: var(--s-2);
+  font-weight: 500;
+}
+
+.day-long {
+  margin-inline-start: var(--s-1);
+  font-weight: 500;
+  color: var(--ink-faint);
+}
+
+.tx {
+  transition: background-color var(--dur-state) var(--ease-out);
+}
+
+.tx:hover {
+  background: var(--fill);
+}
+
+.tx td {
+  block-size: 2.75rem;
+  padding-block: var(--s-1);
+}
+
+.date {
+  font-size: var(--text-sm);
+  color: var(--ink-faint);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.desc {
+  font-weight: 600;
+}
+
+.desc .chip {
+  margin-inline-start: var(--s-2);
+  vertical-align: 0.1em;
+}
+
+.category {
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+.dot {
+  display: inline-block;
+  inline-size: 0.625rem;
+  block-size: 0.625rem;
+  margin-inline-end: var(--s-2);
+  border-radius: 50%;
+  background: var(--cat);
+  vertical-align: 0.05em;
+}
+
+.uncategorized {
+  font-style: italic;
+  color: var(--ink-faint);
+}
+
+.uncategorized .dot {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--cat);
+}
+
+.account {
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+.account {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bank {
+  color: var(--ink-faint);
+}
+
+.amount {
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+tbody:last-child tr:last-child > * {
+  border-block-end: 0;
+}
+
+/* ---- Ancho ---- */
+@container (width >= 48rem) {
+  /* Título y mes a la izquierda; las cuatro cifras en una fila a la derecha */
+  .band-inner {
+    /* Columna izquierda de ancho fijo: las cifras no se desplazan al aparecer «Mes actual» */
+    grid-template-columns: 25rem minmax(0, 1fr);
+    align-items: center;
+    gap: var(--s-4) var(--s-10);
+    padding-block: var(--s-6);
+  }
+
+  .band-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-2);
+  }
+
+  .figures,
+  .band-skeleton {
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+
+  .figures {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 0.8fr);
+    padding-inline-start: var(--s-8);
+    border-inline-start: 1px solid rgb(255 255 255 / 0.16);
+  }
+
+  .scope {
+    padding-inline-start: var(--s-8);
+  }
+
+  .figures .count {
+    padding-inline-start: var(--s-5);
+    border-inline-start: 1px solid rgb(255 255 255 / 0.16);
+  }
+}
+
+@media (width >= 64rem) {
+  thead th {
+    inset-block-start: 4rem;
+  }
+}
+
+/* ---- Estrecho: cada movimiento se apila como en la banca móvil ---- */
+@container (width < 48rem) {
+  .field--sort {
+    display: grid;
+  }
+
+  .table-card {
+    padding-inline: var(--s-4);
+  }
+
+  .ledger,
+  .ledger tbody,
+  .ledger tr,
+  .ledger th,
+  .ledger td {
+    display: block;
+  }
+
+  /* La cabecera se sustituye por el desplegable «Ordenar por» */
+  .ledger thead,
+  .ledger colgroup {
+    display: none;
+  }
+
+  .day {
+    background: var(--paper);
+    padding-inline: var(--s-2);
+    display: flex !important;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--s-3);
+    border-block-end: 1px solid var(--rule-strong);
+  }
+
+  .day th,
+  .day td {
+    padding-inline: 0;
+    border: 0;
+  }
+
+  .day-long {
+    display: none;
+  }
+
+  .tx {
+    display: grid !important;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'desc desc desc amount'
+      'date category account account';
+    gap: var(--s-1) var(--s-2);
+    padding-block: var(--s-3);
+    border-block-end: 1px solid var(--rule);
+  }
+
+  .tx td {
+    block-size: auto;
+    padding: 0;
+    border: 0;
+  }
+
+  .tx .desc {
+    grid-area: desc;
+    min-inline-size: 0;
+  }
+
+  .tx .amount {
+    grid-area: amount;
+  }
+
+  .tx .date {
+    grid-area: date;
+  }
+
+  .tx .category {
+    grid-area: category;
+    white-space: nowrap;
+  }
+
+  .tx .account {
+    grid-area: account;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Separadores solo visuales: el lector de pantalla lee cada celda por separado */
+  .tx .category::before,
+  .tx .account::before {
+    content: '·' / '';
+    margin-inline-end: var(--s-2);
+    color: var(--ink-faint);
+    font-style: normal;
+  }
+
+  .tx .dot {
+    display: none;
+  }
+
+  .bank {
+    display: none;
+  }
+}

@@ -90,3 +90,85 @@ export function sampleTransactions(today: Date): Transaction[] {
     tx('tx-11', 6, 'Farmacia', -1_845, 'Salud', 'ac-3', 'Cuenta conjunta'),
   ];
 }
+
+/** Meses hacia atrás con historial de ejemplo (los bancos comparten un historial limitado). */
+export const SAMPLE_HISTORY_MONTHS = 12;
+
+type Template = readonly [day: number, description: string, minor: number, category: string | null, accountId: string, variable?: boolean];
+
+const ACCOUNT_NAMES: Record<string, string> = {
+  'ac-1': 'Cuenta nómina',
+  'ac-2': 'Tarjeta de crédito',
+  'ac-3': 'Cuenta conjunta',
+  'ac-4': 'Cuenta Naranja',
+};
+
+/** Un mes típico: recibos fijos, compras que varían de un mes a otro, nómina y traspasos entre cuentas propias. */
+const MONTH_TEMPLATE: readonly Template[] = [
+  [1, 'Alquiler', -85_000, 'Vivienda', 'ac-3'],
+  [2, 'Netflix', -1_299, 'Suscripciones', 'ac-2'],
+  [3, 'Mercadona', -5_874, 'Supermercado', 'ac-3', true],
+  [5, 'Iberdrola', -6_420, 'Vivienda', 'ac-3', true],
+  [6, 'Abono transporte Consorcio', -5_460, 'Transporte', 'ac-1'],
+  [8, 'Casa Lucio', -4_850, 'Restaurantes', 'ac-2', true],
+  [9, 'Lidl', -3_215, 'Supermercado', 'ac-3', true],
+  [10, 'Movistar fibra y móvil', -4_990, 'Suscripciones', 'ac-1'],
+  [11, 'Farmacia Ortega', -1_265, 'Salud', 'ac-3', true],
+  [12, 'Bizum de Laura', 2_500, 'Ingresos', 'ac-1'],
+  [14, 'Repsol', -6_012, 'Transporte', 'ac-2', true],
+  [15, 'Mercadona', -7_140, 'Supermercado', 'ac-3', true],
+  [16, 'Spotify', -1_099, 'Suscripciones', 'ac-2'],
+  [17, 'Cafetería El Riojano', -840, 'Restaurantes', 'ac-2', true],
+  [18, 'Amazon', -3_999, null, 'ac-2', true],
+  [19, 'Renfe Cercanías', -1_240, 'Transporte', 'ac-2'],
+  [20, 'Traspaso a Cuenta Naranja', -20_000, null, 'ac-1'],
+  [20, 'Traspaso desde Cuenta nómina', 20_000, null, 'ac-4'],
+  [22, 'Carrefour', -6_533, 'Supermercado', 'ac-3', true],
+  [23, 'Gimnasio Holmes Place', -3_990, 'Salud', 'ac-1'],
+  [24, 'Comisión de mantenimiento', 0, 'Comisiones', 'ac-1'],
+  [25, 'Bar La Esquina', -2_350, 'Restaurantes', 'ac-2', true],
+  [26, 'Devolución Amazon', 2_999, null, 'ac-2'],
+  [28, 'Nómina', 265_000, 'Ingresos', 'ac-1'],
+  [29, 'Intereses Cuenta Naranja', 1_053, 'Ingresos', 'ac-4', true],
+  [30, 'Mercadona', -4_980, 'Supermercado', 'ac-3', true],
+];
+
+/**
+ * Movimientos de ejemplo de un mes completo, del más reciente al más antiguo.
+ * En el mes en curso, la última semana coincide con los movimientos recientes del Resumen.
+ */
+export function sampleMonthTransactions(month: IsoDate, today: Date): Transaction[] {
+  const [year, monthNumber] = month.split('-').map(Number);
+  const monthIndex = year * 12 + (monthNumber - 1);
+  const todayIndex = today.getFullYear() * 12 + today.getMonth();
+  if (monthIndex > todayIndex || monthIndex < todayIndex - SAMPLE_HISTORY_MONTHS) {
+    return [];
+  }
+  const daysInMonth = new Date(year, monthNumber, 0).getDate();
+  const isCurrent = monthIndex === todayIndex;
+  // La última semana del mes en curso la aportan los movimientos recientes del Resumen.
+  const lastTemplateDay = isCurrent ? today.getDate() - 7 : daysInMonth;
+
+  const generated = MONTH_TEMPLATE.map(([day, description, minor, categoryName, accountId, variable], i): Transaction => {
+    const bookingDay = Math.min(day, daysInMonth);
+    const bookingDate = toIsoDate(new Date(year, monthNumber - 1, bookingDay));
+    // Variación estable de ±5 % por mes en los gastos que no son fijos.
+    const factor = variable ? 1 + (((monthIndex * 7 + i * 3) % 11) - 5) / 100 : 1;
+    const imported = new Date(year, monthNumber - 1, bookingDay + 1, 7, 30);
+    return {
+      id: `tx-${month.slice(0, 7)}-${String(i).padStart(2, '0')}`,
+      accountId,
+      accountName: ACCOUNT_NAMES[accountId],
+      bookingDate,
+      importedAt: imported.toISOString(),
+      description,
+      amount: eur(minor * factor),
+      categoryName,
+      status: 'booked',
+    };
+  }).filter((tx, i) => Math.min(MONTH_TEMPLATE[i][0], daysInMonth) <= lastTemplateDay);
+
+  const recent = isCurrent ? sampleTransactions(today).filter((tx) => tx.bookingDate.startsWith(month.slice(0, 7))) : [];
+
+  return [...recent, ...generated].sort((a, b) => b.bookingDate.localeCompare(a.bookingDate));
+}

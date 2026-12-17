@@ -51,22 +51,6 @@ h1 {
   color: var(--navy-soft);
 }
 
-.btn--on-navy {
-  background: transparent;
-  border-color: rgb(255 255 255 / 0.4);
-  color: var(--navy-ink);
-}
-
-.btn--on-navy:hover {
-  background: rgb(255 255 255 / 0.1);
-  border-color: var(--navy-ink);
-  color: var(--navy-ink);
-}
-
-.btn--on-navy:focus-visible {
-  outline-color: var(--navy-ink);
-}
-
 .spin {
   animation: spin 900ms linear infinite;
 }
