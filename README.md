@@ -87,6 +87,16 @@ convenciones en [`frontend/README.md`](frontend/README.md); el diseño en [`DESI
 
 Los tests levantan su propio PostgreSQL con Testcontainers, así que no necesitan `.env`.
 
+## Integración continua
+
+GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) se ejecuta en cada PR y en cada push a `main`. Los tres trabajos son obligatorios para fusionar en `main`:
+
+- **Backend:** `./mvnw clean verify`.
+- **Frontend:** `npm ci`, lint, tests y build en `frontend/`.
+- **Secretos:** falla si se versiona un `.env`, una clave (`*.pem`, `*.key`, `*.p12`, `*.pfx`, `*.jks`) o un `application-local.yml`, y busca credenciales en todo el historial con [gitleaks](https://github.com/gitleaks/gitleaks).
+
+Si la CI detecta un secreto, ya está publicado en GitHub: revócalo y genera uno nuevo antes de limpiar el historial.
+
 ## Configuración
 
 Las variables están descritas en [`.env.example`](.env.example):
