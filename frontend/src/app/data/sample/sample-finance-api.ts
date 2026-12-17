@@ -3,7 +3,13 @@ import { Clock } from '../../core/clock';
 import { eur } from '../../core/money';
 import { DataError, FinanceApi } from '../finance-api';
 import { AccountsOverview, CategoryBreakdown, MonthSummary, Transaction } from '../models';
-import { sampleAccounts, sampleCategoryBreakdown, sampleMonthSummary, sampleTransactions } from './sample-data';
+import {
+  sampleAccounts,
+  sampleCategoryBreakdown,
+  sampleMonthSummary,
+  sampleMonthTransactions,
+  sampleTransactions,
+} from './sample-data';
 
 /**
  * Escenarios para revisar los estados de la interfaz sin backend.
@@ -64,6 +70,14 @@ export class SampleFinanceApi extends FinanceApi {
       return { month, items: [] };
     }
     return sampleCategoryBreakdown(month);
+  }
+
+  async getTransactions(month: IsoDate, signal?: AbortSignal): Promise<readonly Transaction[]> {
+    await this.simulate(signal);
+    if (this.scenario === 'vacio') {
+      return [];
+    }
+    return sampleMonthTransactions(month, this.clock.now());
   }
 
   async getRecentTransactions(limit: number, signal?: AbortSignal): Promise<readonly Transaction[]> {

@@ -399,6 +399,161 @@ button {
   font-size: 1.125rem;
 }
 
+/* Botón secundario sobre la banda marina */
+.btn--on-navy {
+  background: transparent;
+  border-color: rgb(255 255 255 / 0.4);
+  color: var(--navy-ink);
+}
+
+.btn--on-navy:hover {
+  background: rgb(255 255 255 / 0.1);
+  border-color: var(--navy-ink);
+  color: var(--navy-ink);
+}
+
+.btn--on-navy:focus-visible {
+  outline-color: var(--navy-ink);
+}
+
+/* ---- Controles de formulario: buscador, desplegable y grupo segmentado ---- */
+.field {
+  display: grid;
+  gap: var(--s-1);
+  flex: 1 1 12rem;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field--search {
+  flex: 2 1 16rem;
+}
+
+fieldset.field {
+  flex: 0 0 auto;
+}
+
+.field > .label {
+  padding: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.control {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.control > of-icon {
+  position: absolute;
+  inset-inline-start: var(--s-3);
+  font-size: 1.125rem;
+  color: var(--ink-faint);
+  pointer-events: none;
+}
+
+.control--select > of-icon {
+  inset-inline: auto var(--s-3);
+}
+
+input[type='search'],
+select {
+  inline-size: 100%;
+  min-block-size: 2.5rem;
+  padding: 0 var(--s-3) 0 2.375rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-md);
+  transition: border-color var(--dur-state) var(--ease-out);
+}
+
+select {
+  appearance: none;
+  padding-inline: var(--s-3) 2.375rem;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+input[type='search']::placeholder {
+  color: var(--ink-faint);
+  opacity: 1;
+}
+
+input[type='search']:hover,
+select:hover {
+  border-color: var(--accent);
+}
+
+input[type='search']:focus-visible,
+select:focus-visible {
+  border-color: var(--accent);
+  outline-offset: 0;
+}
+
+/* Grupo de opciones excluyentes: radios nativos con aspecto de botones segmentados */
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.segmented label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-block-size: calc(2.5rem - 2px);
+  padding-inline: var(--s-3);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-state) var(--ease-out),
+    color var(--dur-state) var(--ease-out);
+}
+
+.segmented label + label {
+  border-inline-start: 1px solid var(--rule-strong);
+}
+
+.segmented input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segmented label:hover {
+  background: var(--accent-wash);
+  color: var(--accent);
+}
+
+.segmented label:has(:checked) {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.segmented label:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+  border-radius: var(--radius-sm);
+}
+
+.segmented label:has(:checked:focus-visible) {
+  outline-color: var(--on-accent);
+}
+
 .reveal {
   transition: opacity var(--dur-state) var(--ease-out);
 

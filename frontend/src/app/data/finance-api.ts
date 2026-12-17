@@ -19,6 +19,9 @@ export abstract class FinanceApi {
 
   abstract getSpendingByCategory(month: IsoDate, signal?: AbortSignal): Promise<CategoryBreakdown>;
 
+  /** Todos los movimientos de un mes (`AAAA-MM-01`) de todas las cuentas, del más nuevo al más antiguo. */
+  abstract getTransactions(month: IsoDate, signal?: AbortSignal): Promise<readonly Transaction[]>;
+
   /** Movimientos más recientes de todas las cuentas, del más nuevo al más antiguo. */
   abstract getRecentTransactions(limit: number, signal?: AbortSignal): Promise<readonly Transaction[]>;
 }

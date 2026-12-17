@@ -1,0 +1,291 @@
+<!-- Banda azul marino: el mes y lo que suman los movimientos que estás viendo -->
+<section class="band" aria-labelledby="page-title">
+  <div class="band-inner">
+    <div class="band-head">
+      <h1 id="page-title">Movimientos</h1>
+      <div class="month" role="group" aria-label="Mes">
+        <button type="button" class="step" (click)="shift(-1)">
+          <of-icon name="chevron-left" />
+          <span class="visually-hidden">Mes anterior</span>
+        </button>
+        <p class="month-name" aria-live="polite">{{ monthLabel() }}</p>
+        <button type="button" class="step" (click)="shift(1)" [disabled]="isCurrentMonth()">
+          <of-icon name="chevron" />
+          <span class="visually-hidden">Mes siguiente</span>
+        </button>
+        @if (!isCurrentMonth()) {
+          <button type="button" class="btn btn--on-navy today" (click)="goToCurrentMonth()">Mes actual</button>
+        }
+      </div>
+    </div>
+
+    <div class="band-figures">
+    @switch (state().status) {
+      @case ('ready') {
+        <dl class="figures reveal" [attr.aria-busy]="refreshing()">
+          <div>
+            <dt>Entradas</dt>
+            <dd><of-money [value]="totals().income" sign="always" [emphasis]="true" /></dd>
+          </div>
+          <div>
+            <dt>Salidas</dt>
+            <dd><of-money [value]="totals().expenses" [emphasis]="true" /></dd>
+          </div>
+          <div>
+            <dt>Neto</dt>
+            <dd><of-money [value]="totals().net" sign="always" [emphasis]="true" /></dd>
+          </div>
+          <div class="count">
+            <dt>{{ filterCount() > 0 ? 'Coinciden' : 'Movimientos' }}</dt>
+            <dd class="num">
+              @if (filterCount() > 0) {
+                {{ totals().count }}<span class="of"> de {{ monthCount() }}</span>
+              } @else {
+                {{ monthCount() }}
+              }
+            </dd>
+          </div>
+        </dl>
+        <p class="scope">
+          @if (filterCount() > 0) {
+            <of-icon name="search" />Totales de los movimientos filtrados.
+            <!-- Sin coincidencias, la acción está en el propio aviso de la tabla -->
+            @if (totals().count > 0) {
+              <button type="button" class="btn btn--on-navy clear" (click)="clearFilters()">
+                <of-icon name="close" />
+                Quitar filtros
+              </button>
+            }
+          } @else {
+            Totales del mes, de todas tus cuentas.
+          }
+        </p>
+      }
+      @case ('loading') {
+        <of-skeleton class="band-skeleton" [rows]="1" label="Calculando totales…" />
+      }
+    }
+    </div>
+  </div>
+</section>
+
+<div class="page">
+  <form class="filters" role="search" aria-label="Filtrar movimientos" (submit)="$event.preventDefault()">
+    <label class="field field--search">
+      <span class="label">Buscar</span>
+      <span class="control">
+        <of-icon name="search" />
+        <input
+          type="search"
+          name="buscar"
+          autocomplete="off"
+          placeholder="Descripción, p. ej. Mercadona"
+          [value]="filters().query"
+          (input)="setQuery($any($event.target).value)"
+        />
+      </span>
+    </label>
+
+    <label class="field">
+      <span class="label">Cuenta</span>
+      <span class="control control--select">
+        <select name="cuenta" (change)="setAccount($any($event.target).value)">
+          <option value="" [selected]="!filters().accountId">Todas las cuentas</option>
+          @for (bank of accountsByBank(); track bank.name) {
+            <optgroup [label]="bank.name">
+              @for (account of bank.accounts; track account.id) {
+                <option [value]="account.id" [selected]="filters().accountId === account.id">{{ account.name }}</option>
+              }
+            </optgroup>
+          }
+        </select>
+        <of-icon name="chevron-down" />
+      </span>
+    </label>
+
+    <label class="field">
+      <span class="label">Categoría</span>
+      <span class="control control--select">
+        <select name="categoria" (change)="setCategory($any($event.target).value)">
+          <option value="" [selected]="!filters().category">Todas las categorías</option>
+          @for (name of categories().names; track name) {
+            <option [value]="name" [selected]="filters().category === name">{{ name }}</option>
+          }
+          @if (categories().hasUncategorized) {
+            <option [value]="uncategorized" [selected]="filters().category === uncategorized">Sin categoría</option>
+          }
+        </select>
+        <of-icon name="chevron-down" />
+      </span>
+    </label>
+
+    <fieldset class="field">
+      <legend class="label">Tipo</legend>
+      <span class="segmented">
+        @for (option of flowOptions; track option.value) {
+          <label>
+            <input
+              type="radio"
+              name="tipo"
+              [value]="option.value"
+              [checked]="filters().flow === option.value"
+              (change)="setFlow(option.value)"
+            />
+            {{ option.label }}
+          </label>
+        }
+      </span>
+    </fieldset>
+
+    <fieldset class="field">
+      <legend class="label">Estado</legend>
+      <span class="segmented">
+        @for (option of statusOptions; track option.value) {
+          <label>
+            <input
+              type="radio"
+              name="estado"
+              [value]="option.value"
+              [checked]="filters().status === option.value"
+              (change)="setStatus(option.value)"
+            />
+            {{ option.label }}
+          </label>
+        }
+      </span>
+    </fieldset>
+
+    <label class="field field--sort">
+      <span class="label">Ordenar por</span>
+      <span class="control control--select">
+        <select name="orden" (change)="setSortFromSelect($any($event.target).value)">
+          @for (option of sortOptions; track option.value) {
+            <option [value]="option.value" [selected]="sortKey() + ':' + sortDirection() === option.value">
+              {{ option.label }}
+            </option>
+          }
+        </select>
+        <of-icon name="chevron-down" />
+      </span>
+    </label>
+
+  </form>
+  <p class="visually-hidden" role="status">{{ announcement() }}</p>
+
+  <div class="card table-card" [attr.aria-busy]="refreshing()">
+    @switch (state().status) {
+      @case ('loading') {
+        <of-skeleton [rows]="8" label="Cargando movimientos…" />
+      }
+      @case ('error') {
+        <of-block-error
+          title="No hemos podido cargar tus movimientos."
+          subject="movimientos"
+          (retry)="retry()"
+        />
+      }
+      @case ('ready') {
+        @if (monthCount() === 0) {
+          @if (accounts().length === 0) {
+            <of-block-empty
+              title="Todavía no hay movimientos"
+              detail="Aparecerán aquí en cuanto conectes un banco y comparta sus movimientos con OpenFinance."
+            >
+              <a routerLink="/cuentas" class="btn btn--primary">Conectar banco</a>
+            </of-block-empty>
+          } @else {
+            <of-block-empty
+              [title]="'No hay movimientos en ' + monthLabel().toLocaleLowerCase('es-ES')"
+              detail="Tus bancos no han compartido movimientos de este mes. Suelen dar acceso a un historial limitado."
+            />
+          }
+        } @else if (totals().count === 0) {
+          <of-block-empty
+            title="Ningún movimiento coincide con los filtros"
+            detail="Prueba con otra búsqueda o quita algún filtro."
+          >
+            <button type="button" class="btn" (click)="clearFilters()">Quitar filtros</button>
+          </of-block-empty>
+        } @else {
+          <table class="ledger reveal">
+            <caption class="visually-hidden">{{ caption() }}</caption>
+            <colgroup>
+              <col class="col-date" />
+              <col />
+              <col class="col-category" />
+              <col class="col-account" />
+              <col class="col-amount" />
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col" [attr.aria-sort]="ariaSort('date')">
+                  <button type="button" (click)="sortBy('date')" aria-description="Ordenable">
+                    Fecha<of-icon class="sort-icon" [name]="sortIcon('date')" />
+                  </button>
+                </th>
+                <th scope="col" [attr.aria-sort]="ariaSort('description')">
+                  <button type="button" (click)="sortBy('description')" aria-description="Ordenable">
+                    Descripción<of-icon class="sort-icon" [name]="sortIcon('description')" />
+                  </button>
+                </th>
+                <th scope="col">Categoría</th>
+                <th scope="col">Cuenta</th>
+                <th scope="col" class="end" [attr.aria-sort]="ariaSort('amount')">
+                  <button type="button" (click)="sortBy('amount')" aria-description="Ordenable">
+                    Importe<of-icon class="sort-icon" [name]="sortIcon('amount')" />
+                  </button>
+                </th>
+              </tr>
+            </thead>
+            @if (grouped()) {
+              @for (day of days(); track day.date) {
+                <tbody>
+                  <tr class="day">
+                    <th scope="rowgroup" colspan="4">
+                      <time [attr.datetime]="day.date">{{ day.heading }}</time>
+                      @if (day.heading === 'Hoy' || day.heading === 'Ayer') {
+                        <span class="day-long">· {{ day.long }}</span>
+                      }
+                    </th>
+                    <td class="end day-net">
+                      <span class="day-net-label">Neto del día</span>
+                      <of-money [value]="day.net" sign="always" />
+                    </td>
+                  </tr>
+                  @for (row of day.rows; track row.tx.id) {
+                    <ng-container [ngTemplateOutlet]="rowTpl" [ngTemplateOutletContext]="{ $implicit: row }" />
+                  }
+                </tbody>
+              }
+            } @else {
+              <tbody>
+                @for (row of flatRows(); track row.tx.id) {
+                  <ng-container [ngTemplateOutlet]="rowTpl" [ngTemplateOutletContext]="{ $implicit: row }" />
+                }
+              </tbody>
+            }
+          </table>
+        }
+      }
+    }
+  </div>
+</div>
+
+<ng-template #rowTpl let-row>
+  <tr class="tx" [class.is-pending]="row.tx.status === 'pending'">
+    <td class="date"><time [attr.datetime]="row.tx.bookingDate">{{ row.date }}</time></td>
+    <td class="desc">
+      <span class="desc-text">{{ row.tx.description }}</span>
+      @if (row.tx.status === 'pending') {
+        <span class="chip chip--caution"><of-icon name="pending" />Pendiente</span>
+      }
+    </td>
+    <td class="category" [class.uncategorized]="!row.tx.categoryName">
+      <span class="dot" aria-hidden="true" [style.--cat]="row.color"></span>{{ row.tx.categoryName ?? 'Sin categoría' }}
+    </td>
+    <td class="account">
+      {{ row.tx.accountName }}@if (row.bankName) {<span class="bank"> · {{ row.bankName }}</span>}
+    </td>
+    <td class="end amount"><of-money [value]="row.tx.amount" sign="always" tone="flow" /></td>
+  </tr>
+</ng-template>

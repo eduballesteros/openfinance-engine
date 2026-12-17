@@ -12,8 +12,7 @@ export const routes: Routes = [
   {
     path: 'movimientos',
     title: 'Movimientos',
-    loadComponent: placeholder,
-    data: { heading: 'Movimientos', description: 'Busca, filtra y categoriza todos los movimientos de tus cuentas.' },
+    loadComponent: () => import('./features/transactions/transactions-page').then((m) => m.TransactionsPage),
   },
   {
     path: 'analisis',
